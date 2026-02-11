@@ -60,7 +60,7 @@ def empty_neighbour(tile_pos:(int, int)):
         if potential[y - 1][x] == -1:
             empty[2] = ((y - 1, x))
 
-    if y != width:
+    if y != height:
         if potential[y+1][x] == -1:
             empty[0] = ((y + 1, x))
     
@@ -68,7 +68,7 @@ def empty_neighbour(tile_pos:(int, int)):
         if potential[y][x - 1] == -1:
             empty[1] = ((y, x - 1))
     
-    if x != height:
+    if x != width:
         if potential[y][x + 1] == -1:
             empty[3] = ((y, x + 1))
     
@@ -90,12 +90,12 @@ def random_neighbour(tile_pos:(int, int)):
     # if the father tile is on a border, remove the out of range index of the possible values for target
     if (y == 0):
         target_y[0] = y + 2
-    elif(y == width):
+    elif(y == height):
         target_y[1] = y - 2
 
     if (x == 0):
         target_x[0] = x + 2
-    elif(x == height):
+    elif(x == width):
         target_x[1] = x - 2
 
     # Recursive fucker
@@ -108,11 +108,11 @@ def random_neighbour(tile_pos:(int, int)):
     if final_x == -1:
         final_x += 1
 
-    if final_y == 10:
-        final_y -= 1
+    if final_y > height:
+        final_y = height
 
-    if final_x == 10:
-        final_x -= 1
+    if final_x > width:
+        final_x = width
 
     return (final_y, final_x)
 
@@ -125,7 +125,7 @@ def check_around(tile_pos:(int, int)):
     height -= 1
     width -= 1
 
-    if cell_y == width:
+    if cell_y == height:
         right = -1
     else:
         right = potential[cell_y + 1][cell_x]
@@ -140,7 +140,7 @@ def check_around(tile_pos:(int, int)):
     else:
         left = potential[cell_y - 1][cell_x]
 
-    if cell_x == height:
+    if cell_x == width:
         down = -1
     else:
         down = potential[cell_y][cell_x + 1]
@@ -233,7 +233,7 @@ def propagate(tile:Tile, tile_pos:(int, int)):
         
         # Get the value that it's most required to fill the cell. ( ex. [1, 2, 2, 3], "2" will be chosen )
         occurrences = collections.Counter(target_requirements)
-        target_value = max(occurrences)
+        target_value = occurrences.most_common(1)[0][0]
                 
         if target_value == "-1":
             target_value = int(np.random.choice(tiles).name)
@@ -284,7 +284,7 @@ def main():
     image = np.zeros((10, 10))
 
     global tiles
-    tiles = load_images("D:\Workspace\Python\IA para jogos\WFC_4GAMES\Images")
+    tiles = load_images(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Images"))
 
     # Fill a matrix with -1 that means any image can take this place
     global potential
